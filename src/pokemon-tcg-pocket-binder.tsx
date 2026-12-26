@@ -1,96 +1,69 @@
-import { useState } from "react";
-import { List, ActionPanel, Action, showToast, Toast } from "@raycast/api";
-import listData from "./cardsdb.json";
-import packsData from "./packsdb.json";
+import { Action, ActionPanel, List } from "@raycast/api";
+import CardsView from "./components/CardsView";
+import { Pack, allCards, allPacks, isPromo } from "./lib/cards";
 
-type Card = {
-  ID: string;
-  Pack: string;
-  Name: string;
-  Img: string;
-  Rarity: string;
-};
+const seriesTitles: Record<string, string> = { S: "Special" };
 
-type Pack = {
-  Name: string;
-  Expansion: string;
-  Img: string;
-  Icon: string;
-};
+/** Packs by series, newest first, with the promos at the end of each series. */
+function packsBySeries() {
+  const packs = [...allPacks].sort(
+    (a, b) => Number(isPromo(a.set)) - Number(isPromo(b.set)) || b.releaseDate.localeCompare(a.releaseDate),
+  );
+  const series = new Map<string, Pack[]>();
+  for (const pack of packs) {
+    const key = pack.set.replace("PROMO-", "")[0];
+    series.set(key, [...(series.get(key) ?? []), pack]);
+  }
+  return [...series].map(([key, packs]) => ({ title: seriesTitles[key] ?? `Series ${key}`, packs }));
+}
+
+const series = packsBySeries();
+const latest = series[0].packs[0];
+const expansionCount = new Set(allPacks.map((pack) => pack.set)).size;
+
+function packMarkdown(pack: Pack) {
+  return `<img src="${pack.img}" alt="${pack.name}" width="${pack.width}" height="${pack.height}" />`;
+}
+
+const allCardsMarkdown = `# All Cards
+
+**${allCards.length.toLocaleString("en-US")}** cards from **${expansionCount}** expansions.
+
+Latest expansion: **${latest.expansion}** (${latest.set})`;
 
 export default function Command() {
-  const [selectedPack, setSelectedPack] = useState<string | null>(null);
-
-  const allCards: Card[] = listData;
-  const allPacks: Pack[] = packsData;
-
-  const filteredCards = selectedPack
-    ? selectedPack === "All Cards"
-      ? allCards
-      : allCards.filter((card) => card.Pack === selectedPack)
-    : [];
-
   return (
-    <List
-      searchBarPlaceholder="Search for packs and cards..."
-      isShowingDetail={true}
-      navigationTitle={selectedPack ? selectedPack : "All Packs"}
-    >
-      {selectedPack === null
-        ? [
+    <List searchBarPlaceholder="Search packs..." isShowingDetail navigationTitle="All Packs">
+      <List.Item
+        title="All Cards"
+        icon="pack-icon.png"
+        detail={<List.Item.Detail markdown={allCardsMarkdown} />}
+        actions={
+          <ActionPanel>
+            <Action.Push title="View All Cards" icon="cards.png" target={<CardsView />} />
+          </ActionPanel>
+        }
+      />
+      {series.map(({ title, packs }) => (
+        <List.Section key={title} title={title}>
+          {packs.map((pack) => (
             <List.Item
-              key="all-cards"
-              title="All Cards"
-              icon="pack-icon.png"
-              detail={<List.Item.Detail markdown="Browse all cards in the game." />}
+              key={pack.id}
+              title={pack.name}
+              subtitle={pack.name === pack.expansion ? undefined : pack.expansion}
+              keywords={[pack.set, ...pack.expansion.split(" ")]}
+              icon={pack.icon}
+              accessories={isPromo(pack.set) ? [] : [{ tag: pack.set }]}
+              detail={<List.Item.Detail markdown={packMarkdown(pack)} />}
               actions={
                 <ActionPanel>
-                  <Action title="View All Cards" icon="cards.png" onAction={() => setSelectedPack("All Cards")} />
-                </ActionPanel>
-              }
-            />,
-            ...allPacks.map((pack) => (
-              <List.Item
-                key={pack.Name}
-                title={pack.Name}
-                subtitle={pack.Expansion}
-                icon={pack.Icon}
-                detail={<List.Item.Detail markdown={`<img src="${pack.Img}" width="175" height="350" />`} />}
-                actions={
-                  <ActionPanel>
-                    <Action title="View Cards" icon="cards.png" onAction={() => setSelectedPack(pack.Name)} />
-                  </ActionPanel>
-                }
-              />
-            )),
-          ]
-        : filteredCards.map((card) => (
-            <List.Item
-              key={card.ID}
-              title={card.Name}
-              accessoryTitle={card.Rarity}
-              subtitle={card.ID} // Add this line to display the ID on the opposite side
-              detail={
-                <List.Item.Detail markdown={`<img src="${card.Img}" alt="${card.Name}" width="250" height="348" />`} />
-              }
-              actions={
-                <ActionPanel>
-                  <Action
-                    title="How to Get"
-                    icon="shop.png"
-                    onAction={() =>
-                      showToast({
-                        style: Toast.Style.Success,
-                        title: `${card.Name}`,
-                        message: `${card.Pack}`,
-                      })
-                    }
-                  />
-                  <Action title="Back to Packs" icon="pack-icon.png" onAction={() => setSelectedPack(null)} />
+                  <Action.Push title="View Cards" icon="cards.png" target={<CardsView pack={pack} />} />
                 </ActionPanel>
               }
             />
           ))}
+        </List.Section>
+      ))}
     </List>
   );
 }

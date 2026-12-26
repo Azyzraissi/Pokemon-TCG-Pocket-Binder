@@ -5,7 +5,7 @@
 [![Raycast - Store](https://img.shields.io/static/v1?label=Raycast&message=Store&color=%23FF6363&logo=raycast&logoColor=%23FF6363)](https://www.raycast.com/store)
 [![License](https://img.shields.io/badge/License-MIT-blue)](#license "Go to license section")
 [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://github.com/prettier/prettier)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcomed-brightgreen.svg?style=flat)](https://github.com/Azyzraissi/Balatro-Compendium/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcomed-brightgreen.svg?style=flat)](https://github.com/Azyzraissi/Pokemon-TCG-Pocket-Binder/pulls)
 [![Threads](https://img.shields.io/badge/azyz.dev-000000?style=social&logo=Threads&logoColor=black)](https://www.threads.net/@azyz.dev)
 
 ## <img src="assets/new-card.png" width="28"> Features
@@ -19,11 +19,21 @@
 If you have any cool ideas, suggestions or find any bugs, feel free to create an issue or submit a pull request.
 Check out the [Raycast Developers Documentation](https://developers.raycast.com/basics/contribute-to-an-extension) to know how to contribute to an Extension.
 
+### Adding a new expansion
+
+```bash
+npm run update-cards
+```
+
+This downloads the latest card list, checks that every card has an image, and rewrites `src/cardsdb.json` and `src/packsdb.json`. If a new pack needs artwork or an icon, the command changes nothing and tells you which file to add in `assets/` or which line to add in `scripts/overrides.json`.
+
 ## License
 
 This project is under the MIT License. Check out the [LICENSE](LICENSE) file for more details.
 
 ## Acknowledgements
+
+Card data comes from [pokemon-tcg-pocket-database](https://github.com/flibustier/pokemon-tcg-pocket-database) (MIT). Card images are served by [Limitless TCG](https://pocket.limitlesstcg.com), GameRant and [pokemon-tcg.exchange](https://cards.pokemon-tcg.exchange). Pack artwork comes from [Dittobase](https://www.dittobase.com), and pack icons from [PokeAPI](https://github.com/PokeAPI/sprites).
 
 All card images used are © The Pokémon Company, Nintendo, and DeNA. All rights reserved.
 
