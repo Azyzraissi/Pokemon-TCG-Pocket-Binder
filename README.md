@@ -33,7 +33,7 @@ This project is under the MIT License. Check out the [LICENSE](LICENSE) file for
 
 ## Acknowledgements
 
-Card data comes from [pokemon-tcg-pocket-database](https://github.com/flibustier/pokemon-tcg-pocket-database) (MIT). Card images are served by [Limitless TCG](https://pocket.limitlesstcg.com), GameRant and [pokemon-tcg.exchange](https://cards.pokemon-tcg.exchange). Pack artwork comes from [Dittobase](https://www.dittobase.com), and pack icons from [PokeAPI](https://github.com/PokeAPI/sprites).
+Card data comes from [pokemon-tcg-pocket-database](https://github.com/flibustier/pokemon-tcg-pocket-database) (MIT). Card images are served by [Limitless TCG](https://pocket.limitlesstcg.com), GameRant and [pokemon-tcg.exchange](https://cards.pokemon-tcg.exchange). Pack artwork comes from [Dittobase](https://www.dittobase.com) and [Serebii](https://www.serebii.net/tcgpocket/), and pack icons from [PokeAPI](https://github.com/PokeAPI/sprites).
 
 All card images used are © The Pokémon Company, Nintendo, and DeNA. All rights reserved.
 

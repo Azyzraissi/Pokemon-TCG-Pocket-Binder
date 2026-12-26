@@ -53,7 +53,6 @@ export default function Command() {
               subtitle={pack.name === pack.expansion ? undefined : pack.expansion}
               keywords={[pack.set, ...pack.expansion.split(" ")]}
               icon={pack.icon}
-              accessories={isPromo(pack.set) ? [] : [{ tag: pack.set }]}
               detail={<List.Item.Detail markdown={packMarkdown(pack)} />}
               actions={
                 <ActionPanel>
